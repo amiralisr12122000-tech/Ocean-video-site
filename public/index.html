@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ocean Explorer Video Maker</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, sans-serif; color: #e8f6ff;
+      background: linear-gradient(180deg, #0a4d7a, #031c33); min-height: 100vh;
+    }
+    main { max-width: 760px; margin: 0 auto; padding: 40px 20px; }
+    h1 { font-size: 2rem; margin: 0 0 8px; }
+    p.sub { margin: 0 0 24px; opacity: .85; }
+    .card { background: rgba(255,255,255,.1); border-radius: 16px; padding: 20px; margin-top: 20px; }
+    label { display: block; margin: 12px 0 6px; font-weight: 600; }
+    textarea, select {
+      width: 100%; padding: 12px; border-radius: 10px; border: 0; font-size: 1rem;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    button {
+      margin-top: 16px; width: 100%; padding: 14px; font-size: 1.05rem; font-weight: 700;
+      border: 0; border-radius: 10px; background: #19c3b1; color: #03242a; cursor: pointer;
+    }
+    button:disabled { opacity: .5; cursor: wait; }
+    .bar { height: 14px; background: rgba(255,255,255,.2); border-radius: 8px; overflow: hidden; margin-top: 10px; }
+    .bar div { height: 100%; width: 0; background: #19c3b1; transition: width .6s; }
+    #progress, #result { display: none; }
+    video { width: 100%; border-radius: 12px; background: #000; }
+    a.dl { display: inline-block; margin: 12px 16px 0 0; color: #9ff3ea; }
+    #error { color: #ffb4b4; margin-top: 12px; }
+    .examples { margin-top: 10px; font-size: .9rem; opacity: .8; }
+    #sources { margin-top: 14px; font-size: .85rem; opacity: .9; }
+    #sources div { word-break: break-all; margin-top: 4px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>🌊 Ocean Explorer Video Maker</h1>
+  <p class="sub">Type a sea topic and get a 3-4 minute animated video with narration.</p>
+
+  <div class="card">
+    <label for="topic">What should the video be about?</label>
+    <textarea id="topic" placeholder="Example: How big is a blue whale, how old can it get, and what does it eat?"></textarea>
+    <div class="examples">Ideas: whale sharks, deep-sea fish, the oldest animals in the ocean, what sharks eat.</div>
+
+    <label for="style">Animation style</label>
+    <select id="style">
+      <option value="cartoon">Cartoon</option>
+      <option value="anime">Anime</option>
+      <option value="3d">3D</option>
+    </select>
+
+    <button id="go">Make my video</button>
+    <div id="error"></div>
+  </div>
+
+  <div class="card" id="progress">
+    <div id="step">Starting...</div>
+    <div class="bar"><div id="fill"></div></div>
+    <small>This takes about 10 to 20 minutes. Keep this page open.</small>
+  </div>
+
+  <div class="card" id="result">
+    <h2 id="title" style="margin-top:0"></h2>
+    <video id="player" controls></video>
+    <a class="dl" id="download" download="ocean-video.mp4">⬇ Download video</a>
+    <a class="dl" id="scriptlink" target="_blank" style="display:none">📄 Read the script</a>
+    <div id="sources"></div>
+  </div>
+</main>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  $("go").addEventListener("click", async () => {
+    $("error").textContent = "";
+    const topic = $("topic").value.trim();
+    if (topic.length < 3) { $("error").textContent = "Please type a topic first."; return; }
+
+    $("go").disabled = true;
+    $("result").style.display = "none";
+    $("progress").style.display = "block";
+    $("fill").style.width = "0%";
+
+    try {
+      const res = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ topic, style: $("style").value }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Something went wrong.");
+      poll(data.id);
+    } catch (e) {
+      fail(e.message);
+    }
+  });
+
+  function fail(message) {
+    $("error").textContent = message;
+    $("progress").style.display = "none";
+    $("go").disabled = false;
+  }
+
+  function showSources(list) {
+    const box = $("sources");
+    box.textContent = "";
+    if (!list || !list.length) return;
+    const head = document.createElement("strong");
+    head.textContent = "Sources used for the facts:";
+    box.appendChild(head);
+    list.forEach((s) => {
+      const row = document.createElement("div");
+      row.textContent = s;
+      box.appendChild(row);
+    });
+  }
+
+  async function poll(id) {
+    try {
+      const job = await (await fetch("/api/status/" + id)).json();
+      $("step").textContent = job.step || "Working...";
+      $("fill").style.width = (job.percent || 0) + "%";
+
+      if (job.status === "error") return fail("Error: " + job.error);
+      if (job.status === "done") {
+        $("title").textContent = job.title || "Your video";
+        $("player").src = job.videoUrl;
+        $("download").href = job.videoUrl;
+        if (job.scriptUrl) {
+          $("scriptlink").href = job.scriptUrl;
+          $("scriptlink").style.display = "inline-block";
+        }
+        showSources(job.sources);
+        $("progress").style.display = "none";
+        $("result").style.display = "block";
+        $("go").disabled = false;
+        return;
+      }
+    } catch (e) { /* network hiccup, try again */ }
+    setTimeout(() => poll(id), 3000);
+  }
+</script>
+</body>
+</html>
