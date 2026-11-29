@@ -1,0 +1,14 @@
+{
+  "name": "ocean-video-site",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": { "start": "node server.js" },
+  "dependencies": {
+    "@anthropic-ai/sdk": "latest",
+    "@modelcontextprotocol/sdk": "latest",
+    "dotenv": "latest",
+    "express": "^4.19.2",
+    "replicate": "latest",
+    "zod": "latest"
+  }
+}
