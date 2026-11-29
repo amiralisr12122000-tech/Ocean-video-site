@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ocean Explorer Video Maker</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, sans-serif; color: #e8f6ff;
+      background: linear-gradient(180deg, #0a4d7a, #031c33); min-height: 100vh;
+    }
+    main { max-width: 760px; margin: 0 auto; padding: 40px 20px; }
+    h1 { font-size: 2rem; margin: 0 0 8px; }
+    p.sub { margin: 0 0 24px; opacity: .85; }
+    .card { background: rgba(255,255,255,.1); border-radius: 16px; padding: 20px; margin-top: 20px; }
+    label { display: block; margin: 12px 0 6px; font-weight: 600; }
+    textarea, select {
+      width: 100%; padding: 12px; border-radius: 10px; border: 0; font-size: 1rem;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    button {
+      margin-top: 16px; width: 100%; padding: 14px; font-size: 1.05rem; font-weight: 700;
+      border: 0; border-radius: 10px; background: #19c3b1; color: #03242a; cursor: pointer;
+    }
+    button:disabled { opacity: .5; cursor: wait; }
+    .bar { height: 14px; background: rgba(255,255,255,.2); border-radius: 8px; overflow: hidden; margin-top: 10px; }
+    .bar div { height: 100%; width: 0; background: #19c3b1; transition: width .6s; }
+    #progress, #result { display: none; }
+    video { width: 100%; border-radius: 12px; background: #000; }
+    a.dl { display: inline-block; margin-top: 12px; color: #9ff3ea; }
+    #error { color: #ffb4b4; margin-top: 12px; }
+    .examples { margin-top: 10px; font-size: .9rem; opacity: .8; }
+    #sources a { color: #9ff3ea; display: block; margin-top: 4px; word-break: break-all; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>🌊 Ocean Explorer Video Maker</h1>
+  <p class="sub">Type a sea topic and get a 3-4 minute animated video with narration.</p>
+
+  <div class="card">
+    <label
